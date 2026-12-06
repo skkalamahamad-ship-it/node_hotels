@@ -12,4 +12,4 @@ const personRoute=require('./routes/personRoutes');
 app.use("/person",personRoute);
 app.listen(3000,()=>{{
     console.log("server is live on 3000");
-}})
+}});
