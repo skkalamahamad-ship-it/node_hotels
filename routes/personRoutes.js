@@ -5,8 +5,11 @@ const mongoose=require('mongoose');
 router.post("/",async(req,res)=>{
     try{
         const data=req.body;
-         if(!data||Object.keys(data).length===0){
-           return res.status(400).json("no data provided by client to save,try again");
+         if(!data||typeof data!=="object"||Array.isArray(data)||Object.keys(data).length===0){
+           return res.status(400).json("no valid data provided by client to save,try again");
+        }
+        if(typeof data.age!=="number"||data.age<0){
+            return res.status(400).json({message:"age must a number and greater than zero"});
         }
         const person=new Person(data);
         const response=await person.save();
@@ -14,8 +17,16 @@ router.post("/",async(req,res)=>{
         console.log("data saved successfully"); 
     }
     catch(err){
-        console.log({err:err.message});
-        return res.status(500).json({message:"internal server error"});
+        if(err.code===11000){
+            console.log({err:err.message});
+        return res.status(409).json({message:"mobile numbre or email id already exists"});
+        }
+        if(err.name==="ValidationError"){
+            console.log(err.message);
+            return res.status(400).json({errorname: err.name, message:err.message});
+        }
+        console.log(err.message);
+        return res.status(500).json("internal server error");
     }
 });
 router.get("/",async(req,res)=>{
@@ -77,8 +88,8 @@ router.put("/:key",async(req,res)=>{
    }
     try{
         const response=await Person.findByIdAndUpdate(key,data,
-            {
-                returnDocument:true,
+            {   
+                returnDocument:"after",
                 runValidators:true
             }
         )
@@ -92,7 +103,7 @@ router.put("/:key",async(req,res)=>{
         console.log("originalUrl is ",req.originalUrl);
         console.log("route parameter is ",req.params);
         console.log("query parameter is  ",req.query);
-        console.log("header is ",req.headers);
+        // console.log("header is ",req.headers);
         return res.status(200).json(response);
 
     }
@@ -121,4 +132,19 @@ router.delete("/:key",async(req,res)=>{
         return res.status(500).json({message:"internal server error"});
     }
 });
+router.post("/bulk",async(req,res)=>{
+    const data=req.body;
+    if(!Array.isArray(data)||data.length===0){
+        return res.status(400).json({message:"please provide the details to save"});
+    }
+    try{
+        const response=await Person.insertMany(data);
+        console.log("bulk data saved by ip:",req.ip);
+        return res.status(201).json({message: "data saved successfully",response});
+    }
+    catch(err){
+        console.log(err.message);
+        return res.status(500).json("internal server error");
+    }
+})
 module.exports=router;

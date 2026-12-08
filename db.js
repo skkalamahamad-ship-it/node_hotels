@@ -1,5 +1,6 @@
 const mongoose=require('mongoose');
-const url= 'mongodb://127.0.0.1:27017/employee';
+//  const url= 'mongodb://127.0.0.1:27017/employee';
+ const url='mongodb+srv://skkalamahamad_db_user:mongoQwerty@cluster0.yjqu33q.mongodb.net/hotels';
 mongoose.connect(url);
 const db=mongoose.connection;
 db.on("connected",()=>{
