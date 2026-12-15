@@ -6,4 +6,6 @@ const schema= new mongoose.schema({
         default:"kalam"
     },
     
+},{
+    timestamps:true
 })
